@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { gameById } from '../games';
 import { createRoom, rememberRoom } from '../lib/online';
 import type { Player } from '../lib/player';
+import { Rules } from '../ui/Rules';
 import { savedLocal, startLocal } from './LocalGame';
 
 interface Props {
@@ -40,7 +41,7 @@ export function Lobby({ gameId, me, onBack, onLocal, onRoom }: Props) {
 
       <div className="panel">
         <h3>How to play</h3>
-        <ul className="rules">{def.rules.map((r) => <li key={r}>{r}</li>)}</ul>
+        <Rules def={def} />
       </div>
 
       {def.maxPlayers === 1 ? (

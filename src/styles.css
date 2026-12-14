@@ -402,3 +402,8 @@ button.tok { width: 36px; height: 36px; }
 /* TriPeaks */
 .tp-layout { position: relative; height: calc(var(--ch) * 2.5 + 4px); margin-bottom: 16px; }
 .tp-pos { position: absolute; }
+.rules-h { margin: 14px 0 6px; font-size: 0.9rem; color: var(--accent); }
+.rules-example { margin: 0; color: #d8d1e6; line-height: 1.45; font-size: 0.92rem; background: var(--panel-2); border-radius: 10px; padding: 10px 12px; }
+.rules-sheet { max-height: 80dvh; overflow-y: auto; }
+.rules-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.rules-top h3 { margin: 0; }

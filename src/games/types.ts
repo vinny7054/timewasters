@@ -11,6 +11,8 @@ export interface GameDef<S = any, M = any> {
   name: string;
   blurb: string;
   rules: string[];
+  scoring?: string[];
+  example?: string;
   minPlayers: number;
   maxPlayers: number;
   accent: string;
