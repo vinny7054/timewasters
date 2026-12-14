@@ -20,3 +20,5 @@ export function shuffle<T>(items: T[], seed: number): [T[], number] {
 export function newSeed(): number {
   return Math.floor(Math.random() * 2 ** 31);
 }
+
+export const newSeedFrom = (seed: number) => next(next(seed)[1])[1];

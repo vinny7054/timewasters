@@ -2,7 +2,7 @@
 
 Card and board games for two, as an installable web app (PWA). Play against bots or online between two phones.
 
-Games: Color Clash (UNO-style), Stack Up (Skip-Bo-style), Verdant (tile-stacking landscape game).
+Games live in `src/games/<id>/` (logic.ts + View.tsx) and are registered in `src/games/index.ts`.
 
 - `npm run dev` — local dev server
 - `npx vitest run` — bot-vs-bot playthrough tests

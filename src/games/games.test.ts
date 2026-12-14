@@ -125,3 +125,69 @@ describe('solitaire rules', () => {
     expect(pyramid.canRemove(s, { p: 'pyr', i: 27 })).toBe(true);
   });
 });
+
+import * as gin from './gin/logic';
+import * as cribbage from './cribbage/logic';
+import * as mosaic from './mosaic/logic';
+import * as quilted from './quilted/logic';
+import * as tripeaks from './tripeaks/logic';
+
+function playBy<S>(g: { setup: (n: string[], seed: number) => S; apply: (s: S, seat: number, m: any) => S; bot: (s: S, seat: number) => any }, cur: (s: S) => number, done: (s: S) => boolean, seed: number) {
+  let s = g.setup(['A', 'B'], seed);
+  for (let n = 0; !done(s); n++) {
+    const seat = cur(s);
+    const next = g.apply(s, seat, g.bot(s, seat));
+    expect(next, `illegal bot move at ${n}`).not.toBe(s);
+    s = next;
+    expect(n).toBeLessThan(20000);
+  }
+  return s;
+}
+
+describe('third batch: bots finish full games', () => {
+  for (const seed of [1, 2]) {
+    it(`Gin Rummy match ${seed}`, () => {
+      const s = playBy(gin, (x) => (x.phase === 'done' ? 0 : x.turn), (x) => x.over, seed);
+      expect(Math.max(...s.scores)).toBeGreaterThanOrEqual(gin.TARGET);
+    });
+    it(`Cribbage game ${seed}`, () => {
+      const s = playBy(cribbage, cribbage.current, (x) => x.over, seed);
+      expect(Math.max(...s.scores)).toBe(cribbage.TARGET);
+    });
+    it(`Mosaic game ${seed}`, () => {
+      const s = playBy(mosaic, (x) => x.turn, (x) => x.over, seed);
+      expect(Math.max(...s.scores)).toBeGreaterThan(20);
+    });
+    it(`Quilted game ${seed}`, () => {
+      const s = playBy(quilted, quilted.current, (x) => x.over, seed);
+      expect(s.boards.every((b) => b.filter(Boolean).length > 30)).toBe(true);
+    });
+  }
+});
+
+describe('third batch rules', () => {
+  const c = (r: number, s: number) => ({ r, s, up: true });
+  it('Cribbage counts a perfect 29 and fifteens with a run', () => {
+    expect(cribbage.scoreHand([c(5, 0), c(5, 1), c(5, 2), c(11, 3)], c(5, 3), false).points).toBe(29);
+    expect(cribbage.scoreHand([c(1, 0), c(2, 1), c(3, 2), c(4, 3)], c(9, 3), false).points).toBe(8);
+  });
+  it('Gin finds the lowest deadwood', () => {
+    const hand = [c(1, 0), c(2, 0), c(3, 0), c(7, 1), c(7, 2), c(7, 3), c(9, 0), c(9, 1), c(12, 2), c(13, 3)];
+    expect(gin.arrange(hand).dead).toBe(9 + 9 + 10 + 10);
+  });
+  it('Quilted rejects a patch placed in the wrong shape', () => {
+    const s = quilted.setup(['A', 'B'], 1);
+    const id = quilted.offered(s)[0];
+    const wrong = Array.from({ length: quilted.PATCHES[id].cells.length }, (_, k) => k * 10);
+    expect(quilted.apply(s, 0, { t: 'buy', k: 0, cells: wrong })).toBe(s);
+  });
+  it('TriPeaks wraps King to Ace and flips uncovered cards', () => {
+    const s = tripeaks.setup(['me'], 4);
+    s.waste = [c(13, 0)];
+    s.peaks[18] = c(1, 1);
+    s.peaks[19] = null;
+    expect(tripeaks.playable(s, 18)).toBe(true);
+    const after = tripeaks.apply(s, 0, { t: 'play', i: 18 });
+    expect(after.peaks[9]!.up).toBe(true);
+  });
+});

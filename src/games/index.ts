@@ -4,6 +4,16 @@ import { View as CCView } from './colorclash/View';
 import * as su from './stackup/logic';
 import { View as SUView } from './stackup/View';
 import * as vd from './verdant/logic';
+import * as gi from './gin/logic';
+import { View as GIView } from './gin/View';
+import * as cr from './cribbage/logic';
+import { View as CRView } from './cribbage/View';
+import * as mo from './mosaic/logic';
+import { View as MOView } from './mosaic/View';
+import * as qu from './quilted/logic';
+import { View as QUView } from './quilted/View';
+import * as tp from './tripeaks/logic';
+import { View as TPView } from './tripeaks/View';
 import * as df from './dropfour/logic';
 import { View as DFView } from './dropfour/View';
 import * as ck from './checkers/logic';
@@ -75,6 +85,61 @@ export const GAMES: GameDef[] = [
     current: (s: vd.State) => s.turn,
     winners: vd.winners,
     View: VDView,
+  },
+  {
+    id: 'gin', name: 'Gin Rummy', art: '🂮', category: 'card', accent: '#3d8b6e',
+    blurb: 'Form sets and runs, knock with low deadwood, first to 100.',
+    rules: [
+      'Draw from the stock or take the top discard, then discard one card.',
+      'Melds are 3–4 of a kind or 3+ in a row of one suit. Cards outside melds are deadwood (face cards 10, aces 1).',
+      'Knock when your deadwood is 10 or less; gin (0) scores a 25 bonus.',
+      'If the other player matches or beats your deadwood after laying off, they undercut you for 25.',
+      'First to 100 wins the match.',
+    ],
+    minPlayers: 2, maxPlayers: 2,
+    setup: gi.setup, apply: gi.apply, bot: gi.bot, winners: gi.winners,
+    current: (s: gi.State) => (s.phase === 'done' ? 0 : s.turn),
+    View: GIView,
+  },
+  {
+    id: 'cribbage', name: 'Cribbage', art: '🪵', category: 'card', accent: '#a86b32',
+    blurb: 'Peg to 31, count fifteens and runs, race to 121.',
+    rules: [
+      'Each hand: put 2 cards in the dealer’s crib, then a starter card is cut.',
+      'Pegging: take turns playing cards, keeping the count at 31 or less. Score 15s, 31s, pairs and runs as you go.',
+      'Then count your hand with the starter: fifteens (2), pairs (2), runs, flushes and the right jack.',
+      'First to 121 wins.',
+    ],
+    minPlayers: 2, maxPlayers: 2,
+    setup: cr.setup, apply: cr.apply, bot: cr.bot, winners: cr.winners, current: cr.current,
+    View: CRView,
+  },
+  {
+    id: 'mosaic', name: 'Mosaic', art: '🟦', category: 'board', accent: '#2f78b7',
+    blurb: 'Draft colored tiles and build the best palace wall.',
+    rules: [
+      'Take all tiles of one color from a factory (the rest slide to the center) or from the center.',
+      'Put them in one of your rows; extras drop to the floor and cost points.',
+      'At round end, each full row moves one tile to your wall and scores for every touching tile.',
+      'The game ends after a round where someone finishes a horizontal wall row. Bonuses for full rows, columns and colors.',
+    ],
+    minPlayers: 2, maxPlayers: 4,
+    setup: mo.setup, apply: mo.apply, bot: mo.bot, winners: mo.winners,
+    current: (s: mo.State) => s.turn,
+    View: MOView,
+  },
+  {
+    id: 'quilted', name: 'Quilted', art: '🧵', category: 'board', accent: '#c4626b',
+    blurb: 'Buy patches with buttons and time, and sew the coziest quilt.',
+    rules: [
+      'Whoever is behind on the time track plays. Buy one of the 3 patches ahead of the marker, or move ahead and take a button per space.',
+      'Patches cost buttons and time. Some earn button income at every payday you pass.',
+      'Bonus squares on the track go to whoever passes them first. The first full 7×7 square scores 7.',
+      'At the end: buttons minus 2 per empty space.',
+    ],
+    minPlayers: 2, maxPlayers: 2,
+    setup: qu.setup, apply: qu.apply, bot: qu.bot, winners: qu.winners, current: qu.current,
+    View: QUView,
   },
   {
     id: 'fivedice', name: 'Five Dice', art: '🎲', category: 'board', accent: '#d9822b',
@@ -183,6 +248,15 @@ export const GAMES: GameDef[] = [
     setup: py.setup, apply: py.apply, current: () => 0,
     winners: (s: py.State) => (s.won ? [0] : s.over ? [] : null),
     View: PYView,
+  },
+  {
+    id: 'tripeaks', name: 'TriPeaks', art: '🏔️', category: 'solitaire', accent: '#4f7fc0',
+    blurb: 'Clear three peaks by playing one up or down. Build long streaks.',
+    rules: ['Play an uncovered card one higher or lower than the pile — K and A connect.', 'Turn a stock card when stuck.', 'Clear all three peaks to win.'],
+    minPlayers: 1, maxPlayers: 1,
+    setup: tp.setup, apply: tp.apply, current: () => 0,
+    winners: (s: tp.State) => (s.won ? [0] : s.over ? [] : null),
+    View: TPView,
   },
 ];
 
