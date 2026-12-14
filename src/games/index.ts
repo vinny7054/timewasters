@@ -4,6 +4,26 @@ import { View as CCView } from './colorclash/View';
 import * as su from './stackup/logic';
 import { View as SUView } from './stackup/View';
 import * as vd from './verdant/logic';
+import * as df from './dropfour/logic';
+import { View as DFView } from './dropfour/View';
+import * as ck from './checkers/logic';
+import { View as CKView } from './checkers/View';
+import * as fl from './flip/logic';
+import { View as FLView } from './flip/View';
+import * as mc from './mancala/logic';
+import { View as MCView } from './mancala/View';
+import * as fd from './fivedice/logic';
+import { View as FDView } from './fivedice/View';
+import * as kl from './klondike/logic';
+import { View as KLView } from './klondike/View';
+import * as fc from './freecell/logic';
+import { View as FCView } from './freecell/View';
+import * as sp from './spider/logic';
+import { View as SPView } from './spider/View';
+import * as go from './golf/logic';
+import { View as GOView } from './golf/View';
+import * as py from './pyramid/logic';
+import { View as PYView } from './pyramid/View';
 import { View as VDView } from './verdant/View';
 
 export const GAMES: GameDef[] = [
@@ -17,7 +37,7 @@ export const GAMES: GameDef[] = [
       '⊘ skips the next player, ⇄ reverses direction (a skip with 2 players), +2 and +4 make the next player draw and skip.',
       'Wilds let you pick the new color.',
     ],
-    minPlayers: 2, maxPlayers: 4, accent: '#e0523f',
+    minPlayers: 2, maxPlayers: 4, accent: '#e0523f', art: '🃏', category: 'card',
     setup: cc.setup, apply: cc.apply, bot: cc.bot,
     current: (s: cc.State) => s.turn,
     winners: (s: cc.State) => (s.winner === null ? null : [s.winner]),
@@ -33,7 +53,7 @@ export const GAMES: GameDef[] = [
       'Play from your hand, the top of your stock, or the tops of your 4 discard piles.',
       'Empty your hand mid-turn and you draw 5 more. End your turn by discarding a hand card.',
     ],
-    minPlayers: 2, maxPlayers: 4, accent: '#3f7fd0',
+    minPlayers: 2, maxPlayers: 4, accent: '#3f7fd0', art: '🔢', category: 'card',
     setup: su.setup, apply: su.apply, bot: su.bot,
     current: (s: su.State) => s.turn,
     winners: (s: su.State) => (s.winner === null ? null : [s.winner]),
@@ -47,13 +67,122 @@ export const GAMES: GameDef[] = [
       'On your turn take one set of 3 tokens from the market and place all of them on your land.',
       'Stack trunks under leaves for trees, stone on stone for peaks, roofs on top for houses.',
       'Water and fields score by how they connect: long rivers and big meadows.',
+      'Take up to one creature card per turn. When your land matches its pattern, place the creature there for points.',
       'The game ends after the round in which someone has 2 or fewer empty spaces.',
     ],
-    minPlayers: 2, maxPlayers: 2, accent: '#3f9a4a',
+    minPlayers: 2, maxPlayers: 2, accent: '#3f9a4a', art: '🌿', category: 'board',
     setup: vd.setup, apply: vd.apply, bot: vd.bot,
     current: (s: vd.State) => s.turn,
     winners: vd.winners,
     View: VDView,
+  },
+  {
+    id: 'fivedice', name: 'Five Dice', art: '🎲', category: 'board', accent: '#d9822b',
+    blurb: 'Roll five dice up to three times and fill your scorecard.',
+    rules: [
+      'Roll up to 3 times per turn. Tap dice between rolls to keep them.',
+      'Then score the dice in one empty box on your card — you must fill one each turn, even with a 0.',
+      'Upper section: 63+ gives a 35 bonus. Five of a kind scores 50, and each extra one is worth 100.',
+    ],
+    minPlayers: 2, maxPlayers: 4,
+    setup: fd.setup, apply: fd.apply, bot: fd.bot, winners: fd.winners,
+    current: (s: fd.State) => s.turn,
+    View: FDView,
+  },
+  {
+    id: 'dropfour', name: 'Drop Four', art: '🔴', category: 'board', accent: '#d64545',
+    blurb: 'Drop discs into the grid and line up four before the other player.',
+    rules: ['Take turns dropping a disc into a column.', 'Four in a row across, down or diagonally wins.'],
+    minPlayers: 2, maxPlayers: 2,
+    setup: df.setup, apply: df.apply, bot: df.bot,
+    current: (s: df.State) => s.turn,
+    winners: (s: df.State) => (s.winner !== null ? [s.winner] : s.draw ? [0, 1] : null),
+    View: DFView,
+  },
+  {
+    id: 'checkers', name: 'Checkers', art: '⚫', category: 'board', accent: '#b8483a',
+    blurb: 'Jump your way across the board and crown your pieces.',
+    rules: [
+      'Move diagonally forward one square. Jump an opponent’s piece to capture it.',
+      'Captures are mandatory, and you keep jumping while you can.',
+      'Reach the far row to be crowned — kings move both ways.',
+      'Take all pieces or leave the other player stuck to win.',
+    ],
+    minPlayers: 2, maxPlayers: 2,
+    setup: ck.setup, apply: ck.apply, bot: ck.bot,
+    current: (s: ck.State) => s.turn,
+    winners: (s: ck.State) => (s.winner !== null ? [s.winner] : s.draw ? [0, 1] : null),
+    View: CKView,
+  },
+  {
+    id: 'flip', name: 'Flip', art: '⚪', category: 'board', accent: '#2e8b6a',
+    blurb: 'Trap discs between yours to flip them. Most discs at the end wins.',
+    rules: [
+      'Place a disc so that it sandwiches a line of the other color — those discs flip to yours.',
+      'If you can’t move you pass. When neither can move, most discs wins.',
+    ],
+    minPlayers: 2, maxPlayers: 2,
+    setup: fl.setup, apply: fl.apply, bot: fl.bot, winners: fl.winners,
+    current: (s: fl.State) => s.turn,
+    View: FLView,
+  },
+  {
+    id: 'mancala', name: 'Mancala', art: '🫘', category: 'board', accent: '#a0743c',
+    blurb: 'Sow seeds around the board and fill your store.',
+    rules: [
+      'Pick one of your pits and sow its seeds one by one counter-clockwise, skipping the other store.',
+      'End in your store: go again. End in an empty pit on your side: capture it and the opposite pit.',
+      'When one side is empty, the rest go to their owner. Most seeds wins.',
+    ],
+    minPlayers: 2, maxPlayers: 2,
+    setup: mc.setup, apply: mc.apply, bot: mc.bot, winners: mc.winners,
+    current: (s: mc.State) => s.turn,
+    View: MCView,
+  },
+  {
+    id: 'klondike', name: 'Klondike', art: '🂡', category: 'solitaire', accent: '#2f8f5b',
+    blurb: 'The classic. Build up four foundations from Ace to King.',
+    rules: ['Build columns down in alternating colors. Only a King can fill an empty column.', 'Turn the stock one card at a time, unlimited passes.', 'Get every card onto the foundations.'],
+    minPlayers: 1, maxPlayers: 1,
+    setup: kl.setup, apply: kl.apply, current: () => 0,
+    winners: (s: kl.State) => (s.won ? [0] : null),
+    View: KLView,
+  },
+  {
+    id: 'freecell', name: 'FreeCell', art: '🗃️', category: 'solitaire', accent: '#3a6fb0',
+    blurb: 'All cards face up, four free cells. Almost every deal can be won.',
+    rules: ['Build columns down in alternating colors; any card can fill an empty column.', 'Free cells hold one card each.', 'You can move several cards at once if there are enough free spaces.'],
+    minPlayers: 1, maxPlayers: 1,
+    setup: fc.setup, apply: fc.apply, current: () => 0,
+    winners: (s: fc.State) => (s.won ? [0] : null),
+    View: FCView,
+  },
+  {
+    id: 'spider', name: 'Spider', art: '🕷️', category: 'solitaire', accent: '#6b4fa0',
+    blurb: 'Build complete King-to-Ace runs. One-suit version.',
+    rules: ['Build down regardless of suit; only runs of one suit move together.', 'A full King-to-Ace run is cleared.', 'Deal 10 new cards when stuck — every column needs a card first.'],
+    minPlayers: 1, maxPlayers: 1,
+    setup: sp.setup, apply: sp.apply, current: () => 0,
+    winners: (s: sp.State) => (s.won ? [0] : null),
+    View: SPView,
+  },
+  {
+    id: 'golf', name: 'Golf', art: '⛳', category: 'solitaire', accent: '#4a9a3a',
+    blurb: 'Clear seven columns by playing one up or one down.',
+    rules: ['Play the bottom card of any column if it is one higher or lower than the pile.', 'Stuck? Turn a card from the stock.', 'Clear all 35 cards to win.'],
+    minPlayers: 1, maxPlayers: 1,
+    setup: go.setup, apply: go.apply, current: () => 0,
+    winners: (s: go.State) => (s.won ? [0] : s.over ? [] : null),
+    View: GOView,
+  },
+  {
+    id: 'pyramid', name: 'Pyramid', art: '🔺', category: 'solitaire', accent: '#c9822f',
+    blurb: 'Pair up cards that add to 13 and dismantle the pyramid.',
+    rules: ['Remove two uncovered cards that add up to 13. Kings go alone.', 'Use the stock pile as a partner. Two redeals allowed.'],
+    minPlayers: 1, maxPlayers: 1,
+    setup: py.setup, apply: py.apply, current: () => 0,
+    winners: (s: py.State) => (s.won ? [0] : s.over ? [] : null),
+    View: PYView,
   },
 ];
 

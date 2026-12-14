@@ -3,7 +3,11 @@ import { GAMES, gameById } from '../games';
 import { forgetRoom, recentRooms } from '../lib/online';
 import { Gear } from '../ui/Gear';
 
-const ART: Record<string, string> = { colorclash: '🃏', stackup: '🔢', verdant: '🌿' };
+const SECTIONS = [
+  { key: 'card', title: 'Card games' },
+  { key: 'board', title: 'Board & dice games' },
+  { key: 'solitaire', title: 'Solitaire' },
+] as const;
 
 interface Props {
   name: string;
@@ -23,15 +27,20 @@ export function Home({ name, onGame, onRoom, onSettings }: Props) {
         <button className="icon-btn" onClick={onSettings} aria-label="Settings"><Gear /></button>
       </header>
 
-      <div className="shelf">
-        {GAMES.map((g) => (
-          <button key={g.id} className="game-tile" style={{ '--accent': g.accent } as React.CSSProperties} onClick={() => onGame(g.id)}>
-            <span className="art">{ART[g.id]}</span>
-            <span className="tile-name">{g.name}</span>
-            <span className="tile-blurb">{g.blurb}</span>
-          </button>
-        ))}
-      </div>
+      {SECTIONS.map((sec) => (
+        <section key={sec.key}>
+          <h2 className="shelf-title">{sec.title}</h2>
+          <div className="shelf">
+            {GAMES.filter((g) => g.category === sec.key).map((g) => (
+              <button key={g.id} className="game-tile" style={{ '--accent': g.accent } as React.CSSProperties} onClick={() => onGame(g.id)}>
+                <span className="art">{g.art}</span>
+                <span className="tile-name">{g.name}</span>
+                <span className="tile-blurb">{g.blurb}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
 
       <div className="panel">
         <h3>Join a room</h3>

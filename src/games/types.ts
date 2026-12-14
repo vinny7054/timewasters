@@ -14,10 +14,12 @@ export interface GameDef<S = any, M = any> {
   minPlayers: number;
   maxPlayers: number;
   accent: string;
+  art: string;
+  category: 'card' | 'board' | 'solitaire';
   setup: (names: string[], seed: number) => S;
   apply: (state: S, seat: number, move: M) => S;
   current: (state: S) => number;
   winners: (state: S) => number[] | null;
-  bot: (state: S, seat: number) => M;
+  bot?: (state: S, seat: number) => M;
   View: FC<ViewProps<S, M>>;
 }

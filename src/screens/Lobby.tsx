@@ -35,7 +35,7 @@ export function Lobby({ gameId, me, onBack, onLocal, onRoom }: Props) {
     <div className="screen" style={{ '--accent': def.accent } as React.CSSProperties}>
       <header className="bar">
         <button className="icon-btn" onClick={onBack} aria-label="Back">‹</button>
-        <div className="bar-title"><h1>{def.name}</h1><small>{def.minPlayers === def.maxPlayers ? `${def.maxPlayers} players` : `${def.minPlayers}–${def.maxPlayers} players`}</small></div>
+        <div className="bar-title"><h1>{def.name}</h1><small>{def.maxPlayers === 1 ? 'solitaire' : def.minPlayers === def.maxPlayers ? `${def.maxPlayers} players` : `${def.minPlayers}–${def.maxPlayers} players`}</small></div>
       </header>
 
       <div className="panel">
@@ -43,6 +43,14 @@ export function Lobby({ gameId, me, onBack, onLocal, onRoom }: Props) {
         <ul className="rules">{def.rules.map((r) => <li key={r}>{r}</li>)}</ul>
       </div>
 
+      {def.maxPlayers === 1 ? (
+        <div className="panel">
+          <div className="row">
+            <button className="btn primary" onClick={() => { startLocal(def.id, me.name, 0); onLocal(); }}>New game</button>
+            {savedLocal(def.id) && <button className="btn" onClick={onLocal}>Continue</button>}
+          </div>
+        </div>
+      ) : (<>
       <div className="panel">
         <h3>Play against bots</h3>
         {maxBots > 1 && (
@@ -64,6 +72,7 @@ export function Lobby({ gameId, me, onBack, onLocal, onRoom }: Props) {
         <button className="btn primary" disabled={busy} onClick={create}>{busy ? 'Creating…' : 'Create room'}</button>
         {error && <p className="error">{error}</p>}
       </div>
+      </>)}
     </div>
   );
 }

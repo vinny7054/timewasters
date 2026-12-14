@@ -18,18 +18,45 @@ export function startLocal(id: string, me: string, bots: number) {
 export function LocalGame({ gameId, onExit }: { gameId: string; onExit: () => void }) {
   const def = gameById(gameId);
   const [state, setState] = useState(() => JSON.parse(localStorage.getItem(key(gameId))!));
+  const [history, setHistory] = useState<any[]>([]);
+  const solo = state.names.length === 1;
 
   useEffect(() => {
     localStorage.setItem(key(gameId), JSON.stringify(state));
     const turn = def.current(state);
     if (def.winners(state) || turn === 0) return;
-    const timer = setTimeout(() => setState((s: any) => def.apply(s, turn, def.bot(s, turn))), 750);
+    const timer = setTimeout(() => setState((s: any) => def.apply(s, turn, def.bot!(s, turn))), 750);
     return () => clearTimeout(timer);
   }, [state, def, gameId]);
 
   const rematch = () => {
+    setHistory([]);
     setState(def.setup(state.names, newSeed()));
   };
 
-  return <Table def={def} state={state} seat={0} onMove={(m) => setState((s: any) => def.apply(s, 0, m))} onExit={onExit} onRematch={rematch} subtitle="vs bots" />;
+  const move = (m: any) => {
+    const next = def.apply(state, 0, m);
+    if (next === state) return;
+    if (solo) setHistory((h) => [...h.slice(-200), state]);
+    setState(next);
+  };
+
+  const undo = () => {
+    if (!history.length) return;
+    setState(history[history.length - 1]);
+    setHistory((h) => h.slice(0, -1));
+  };
+
+  return (
+    <Table
+      def={def}
+      state={state}
+      seat={0}
+      onMove={move}
+      onExit={onExit}
+      onRematch={rematch}
+      onUndo={solo && history.length ? undo : undefined}
+      subtitle={solo ? 'solitaire' : 'vs bots'}
+    />
+  );
 }
