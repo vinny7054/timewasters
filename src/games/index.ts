@@ -4,6 +4,14 @@ import { View as CCView } from './colorclash/View';
 import * as su from './stackup/logic';
 import { View as SUView } from './stackup/View';
 import * as vd from './verdant/logic';
+import * as ex from './expeditions/logic';
+import { View as EXView } from './expeditions/View';
+import * as bz from './bazaar/logic';
+import { View as BZView } from './bazaar/View';
+import * as by from './barnyard/logic';
+import { View as BYView } from './barnyard/View';
+import * as ra from './rivalages/logic';
+import { View as RAView } from './rivalages/View';
 import * as gi from './gin/logic';
 import { View as GIView } from './gin/View';
 import * as cr from './cribbage/logic';
@@ -120,6 +128,38 @@ export const GAMES: GameDef[] = [
     View: GIView,
   },
   {
+    id: 'bazaar', name: 'Bazaar', art: '🐪', category: 'card', accent: '#c0782f',
+    blurb: 'Trade goods and camels in the market. Win two rounds to win.',
+    rules: [
+      'On your turn do one thing: take one good from the market, take all camels, exchange 2+ market goods for the same number of your cards/camels, or sell cards of one kind.',
+      'Rubies, gold and silver must be sold in sets of 2 or more. Hand limit is 7 (camels don’t count).',
+      'Selling takes the top token(s) of that good — earlier sellers get more. Selling 3, 4 or 5+ cards also earns a bonus token.',
+      'A round ends when 3 kinds of goods run out of tokens or the market can’t be refilled. Most camels gets +5.',
+      'Win two rounds to win the game.',
+    ],
+    minPlayers: 2, maxPlayers: 2,
+    setup: bz.setup, apply: bz.apply, bot: bz.bot, winners: bz.winners, current: bz.current,
+    View: BZView,
+  },
+  {
+    id: 'expeditions', name: 'Expeditions', art: '🧭', category: 'card', accent: '#d9a441',
+    blurb: 'Fund risky expeditions in five lands. Only start the ones you can finish.',
+    rules: [
+      'Each turn: play a card on one of your expeditions or discard it to that color’s pile, then draw from the deck or the top of any discard pile (not the one you just discarded on).',
+      'Expeditions must go up: each card higher than the last. Wager cards (★) can only be played before any numbers.',
+      'The game ends when the last deck card is drawn.',
+    ],
+    scoring: [
+      'Each expedition you started: sum of its numbers − 20 (it can be negative!).',
+      'Multiply by 2, 3 or 4 for 1, 2 or 3 wagers.',
+      '+20 for an expedition with 8 or more cards.',
+    ],
+    minPlayers: 2, maxPlayers: 2,
+    setup: ex.setup, apply: ex.apply, bot: ex.bot, winners: ex.winners,
+    current: (s: ex.State) => s.turn,
+    View: EXView,
+  },
+  {
     id: 'cribbage', name: 'Cribbage', art: '🪵', category: 'card', accent: '#a86b32',
     blurb: 'Peg to 31, count fifteens and runs, race to 121.',
     rules: [
@@ -183,6 +223,49 @@ export const GAMES: GameDef[] = [
     minPlayers: 2, maxPlayers: 2,
     setup: qu.setup, apply: qu.apply, bot: qu.bot, winners: qu.winners, current: qu.current,
     View: QUView,
+  },
+  {
+    id: 'rivalages', name: 'Rival Ages', art: '🏛️', category: 'board', accent: '#b8862f',
+    blurb: 'Two civilizations race through three ages. Win by points, army or science.',
+    rules: [
+      'Each age, 20 cards are laid out; some face down. On your turn take one uncovered card and either build it (pay its cost), sell it for coins, or use it to build one of your 4 wonders.',
+      'Missing resources can be bought from the bank: 2 coins each + 1 for every one your rival produces (brown/grey cards). Depots and Customs fix the price at 1.',
+      'Red cards push the conflict pawn toward your rival. Reaching their capital (9) wins instantly; passing 3 and 6 makes them lose coins.',
+      'Green cards give science symbols. A pair of the same symbol lets you take a progress token. 6 different symbols wins instantly.',
+      'Only 7 of the 8 wonders can be built. After Age III, most points wins.',
+    ],
+    scoring: [
+      'Blue cards, green cards, Age III yellow cards, guilds and wonders give the ★ shown on them.',
+      'Guilds score for the city (yours or your rival’s) that has the most of what they count.',
+      'Military: 2, 5 or 10 ★ for the player the pawn leans toward (1–2, 3–5, 6–8 spaces).',
+      'Coins: 1 ★ per 3 coins. Progress tokens: Agriculture 4, Philosophy 7, Mathematics 3 per token.',
+      'Tie: most blue-card ★ wins.',
+    ],
+    example: 'Age I: you take Timber Camp (🪵) for free. Your rival builds two clay cards, so clay now costs you 4 each. Next turn you build Clay Depot (3🪙) so clay is always 1 for you, then later use a card to build the Colossus (🧱🧱🧱🔷): 3 clay at 1 each plus glass at 2 = 5 coins, for 3★ and two shields.',
+    minPlayers: 2, maxPlayers: 2,
+    setup: ra.setup, apply: ra.apply, bot: ra.bot, winners: ra.winners, current: ra.current,
+    View: RAView,
+  },
+  {
+    id: 'barnyard', name: 'Barnyard', art: '🐑', category: 'board', accent: '#7a9a3a',
+    blurb: 'Fence pastures, build stables and breed the biggest herds in 8 rounds.',
+    rules: [
+      '8 rounds. Each round you each place 3 workers, one at a time, on different actions.',
+      'Animal and resource actions pile up each round they are not taken.',
+      'Animals need homes: a pasture holds 2 per space (doubled for each stable in it), a stable outside a pasture holds 3, and your house holds 1. Animals that don’t fit run away — the app arranges them for you.',
+      'At the end of each round, every type with 2 or more animals gets one newborn if there is room.',
+      'Fences cost 1 wood per side; sides shared with an existing pasture are free. Stables cost 2 stone.',
+    ],
+    scoring: [
+      'Per animal type: 0 → −3, 1–3 → 0, 4–6 → 2, 7–9 → 4, 10–12 → 6, 13+ → 8.',
+      '+1 for every 3 animals in total.',
+      '−1 for every farm space with no pasture and no stable.',
+    ],
+    example: 'Round 1: take the Forest — with your starting 2 wood you now have 5. Then Build fences around one space: 4 sides = 4 wood. Round 2: take the Sheep meadow (2 sheep). They fill the pasture, and at round end the newborn lamb moves into your house — 3 sheep.',
+    minPlayers: 2, maxPlayers: 2,
+    setup: by.setup, apply: by.apply, bot: by.bot, winners: by.winners,
+    current: (s: by.State) => s.turn,
+    View: BYView,
   },
   {
     id: 'fivedice', name: 'Five Dice', art: '🎲', category: 'board', accent: '#d9822b',
@@ -253,6 +336,15 @@ export const GAMES: GameDef[] = [
     rules: ['Build columns down in alternating colors. Only a King can fill an empty column.', 'Turn the stock one card at a time, unlimited passes.', 'Get every card onto the foundations.'],
     minPlayers: 1, maxPlayers: 1,
     setup: kl.setup, apply: kl.apply, current: () => 0,
+    winners: (s: kl.State) => (s.won ? [0] : null),
+    View: KLView,
+  },
+  {
+    id: 'klondike3', name: 'Klondike · Draw 3', art: '🂱', category: 'solitaire', accent: '#2a7a4f',
+    blurb: 'Classic solitaire turning three cards at a time. Harder.',
+    rules: ['Same as Klondike, but the stock turns over 3 cards at a time and only the top one is playable.', 'Build columns down in alternating colors; only a King fills an empty column.', 'Unlimited passes through the stock.'],
+    minPlayers: 1, maxPlayers: 1,
+    setup: (names: string[], seed: number) => kl.setup(names, seed, 3), apply: kl.apply, current: () => 0,
     winners: (s: kl.State) => (s.won ? [0] : null),
     View: KLView,
   },

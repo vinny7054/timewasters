@@ -6,6 +6,7 @@ export interface State {
   waste: PCard[];
   found: PCard[][];
   tab: PCard[][];
+  drawCount: number;
   won: boolean;
   log: string;
 }
@@ -14,14 +15,14 @@ export type From = { p: 'waste' } | { p: 'found'; i: number } | { p: 'tab'; i: n
 export type To = { p: 'found' | 'tab'; i: number };
 export type Move = { t: 'draw' } | { t: 'move'; from: From; to: To } | { t: 'auto' };
 
-export function setup(names: string[], seed: number): State {
+export function setup(names: string[], seed: number, drawCount = 1): State {
   const cards = deck(seed);
   const tab = Array.from({ length: 7 }, (_, i) => {
     const col = cards.splice(0, i + 1);
     col[i].up = true;
     return col;
   });
-  return { names, stock: cards, waste: [], found: [[], [], [], []], tab, won: false, log: 'Good luck!' };
+  return { names, stock: cards, waste: [], found: [[], [], [], []], tab, drawCount, won: false, log: 'Good luck!' };
 }
 
 function take(s: State, from: From): PCard[] | null {
@@ -71,9 +72,11 @@ export function apply(prev: State, _seat: number, move: Move): State {
   const s: State = structuredClone(prev);
   if (move.t === 'draw') {
     if (s.stock.length) {
-      const c = s.stock.pop()!;
-      c.up = true;
-      s.waste.push(c);
+      for (let k = 0; k < (s.drawCount ?? 1) && s.stock.length; k++) {
+        const c = s.stock.pop()!;
+        c.up = true;
+        s.waste.push(c);
+      }
     } else if (s.waste.length) {
       s.stock = s.waste.reverse().map((c) => ({ ...c, up: false }));
       s.waste = [];

@@ -33,8 +33,12 @@ export function View({ state: s, onMove }: ViewProps<State, Move>) {
     <div className="sol" data-cols="7">
       <div className="sol-top">
         <PlayingCard card={s.stock.length ? s.stock[0] : null} label={s.stock.length ? '' : '↻'} onClick={() => { onMove({ t: 'draw' }); setSel(null); }} />
-        <PlayingCard card={top(s.waste) ?? null} sel={sel?.p === 'waste'} onClick={s.waste.length ? () => pick({ p: 'waste' }) : undefined} />
-        <span />
+        <div className="waste-fan">
+          {s.waste.slice(-(s.drawCount ?? 1)).map((c, k, arr) => (
+            <PlayingCard key={k} card={c} sel={k === arr.length - 1 && sel?.p === 'waste'} onClick={k === arr.length - 1 ? () => pick({ p: 'waste' }) : undefined} />
+          ))}
+          {!s.waste.length && <PlayingCard card={null} />}
+        </div>
         {s.found.map((f, i) => (
           <PlayingCard key={i} card={top(f) ?? null} label="A" sel={same(sel, { p: 'found', i })} onClick={() => (f.length ? pick({ p: 'found', i }) : tryTo({ p: 'found', i }))} />
         ))}

@@ -191,3 +191,38 @@ describe('third batch rules', () => {
     expect(after.peaks[9]!.up).toBe(true);
   });
 });
+
+import * as expeditions from './expeditions/logic';
+import * as bazaar from './bazaar/logic';
+import * as barnyard from './barnyard/logic';
+import * as rivalages from './rivalages/logic';
+
+describe('fourth batch: bots finish full games', () => {
+  for (const seed of [1, 2]) {
+    it(`Expeditions ${seed}`, () => { const s = playBy(expeditions, (x) => x.turn, (x) => x.over, seed); expect(s.deck).toHaveLength(0); });
+    it(`Bazaar ${seed}`, () => { const s = playBy(bazaar, bazaar.current, (x) => x.over, seed); expect(Math.max(...s.seals)).toBe(2); });
+    it(`Barnyard ${seed}`, () => { const s = playBy(barnyard, (x) => x.turn, (x) => x.over, seed); expect(s.round).toBe(barnyard.ROUNDS); });
+    it(`Rival Ages ${seed}`, () => { const s = playBy(rivalages, rivalages.current, (x) => x.over, seed); expect(s.victory).not.toBeNull(); });
+  }
+});
+
+describe('fourth batch rules', () => {
+  it('Expeditions scores wagers and the 8-card bonus', () => {
+    const r = [0, 0, 2, 3, 4, 5, 6, 7].map((v, id) => ({ c: 0, v, id }));
+    expect(expeditions.routeScore(r)).toBe((27 - 20) * 3 + 20);
+    expect(expeditions.canPlay([{ c: 0, v: 5, id: 1 }], { c: 0, v: 0, id: 2 })).toBe(false);
+  });
+  it('Barnyard charges only new fence sides', () => {
+    const s = barnyard.setup(['A', 'B']);
+    const f = s.farms[0];
+    expect(barnyard.fenceCost(f, [0])).toBe(4);
+    f.pastures.push([0]);
+    expect(barnyard.fenceCost(f, [1])).toBe(3);
+  });
+  it('Rival Ages prices trading by the rival’s production', () => {
+    const s = rivalages.setup(['A', 'B'], 1);
+    const clay = 2;
+    s.cities[1].cards.push(clay, clay + 1);
+    expect(rivalages.unitPrice(s, 0, 'C')).toBe(4);
+  });
+});
